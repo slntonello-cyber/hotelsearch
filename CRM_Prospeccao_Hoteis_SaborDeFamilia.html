@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Prospecção Hotéis - Sabor de Família</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a472a;
+            --primary-light: #2d6b3e;
+            --accent: #d4af37;
+            --accent-dark: #b8941f;
+            --bg: #0f1419;
+            --surface: #1a1f28;
+            --surface-hover: #242a35;
+            --text: #e8eaed;
+            --text-secondary: #b0b3b8;
+            --success: #4ade80;
+            --warning: #fbbf24;
+            --danger: #f87171;
+            --info: #60a5fa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg) 0%, #151c24 100%);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* HEADER */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid var(--accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: -0.5px;
+        }
+
+        .header .subtitle {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .btn-export, .btn-reset {
+            padding: 10px 18px;
+            background: var(--surface-hover);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-export:hover, .btn-reset:hover {
+            background: var(--accent);
+            color: var(--primary);
+        }
+
+        /* TABS */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--surface-hover);
+            padding-bottom: 0;
+        }
+
+        .tab {
+            padding: 14px 24px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tab:hover {
+            color: var(--accent);
+        }
+
+        .tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        /* DASHBOARD */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .kpi-card {
+            background: var(--surface);
+            border: 1px solid var(--surface-hover);
+            padding: 20px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .kpi-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .kpi-label {
+            color: var(--text-secondary);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 5px;
+        }
+
+        .kpi-subtext {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* PIPELINE */
+        .pipeline-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .pipeline-stage {
+            background: var(--surface);
+            border: 1px solid var(--surface-hover);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .pipeline-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            padding: 15px;
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .pipeline-header h3 {
+            color: var(--accent);
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .pipeline-header .count {
+            color: var(--text-secondary);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .pipeline-cards {
+            padding: 15px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .hotel-card {
+            background: var(--surface-hover);
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            border-left: 3px solid var(--accent);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .hotel-card:hover {
+            background: var(--primary-light);
+            opacity: 0.8;
+        }
+
+        .hotel-name {
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .hotel-meta {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        /* FORMS */
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input, select, textarea {
+            padding: 10px 12px;
+            background: var(--surface);
+            border: 1px solid var(--surface-hover);
+            color: var(--text);
+            border-radius: 4px;
+            font-size: 13px;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.1);
+        }
+
+        .btn-primary, .btn-secondary, .btn-danger {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent);
+            color: var(--primary);
+        }
+
+        .btn-secondary {
+            background: var(--surface-hover);
+            color: var(--text);
+            border: 1px solid var(--surface-hover);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-danger {
+            background: rgba(248, 113, 113, 0.1);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        /* CHECKLIST */
+        .checklist {
+            background: var(--surface);
+            border: 1px solid var(--surface-hover);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .checklist h3 {
+            color: var(--accent);
+            margin-bottom: 15px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .checklist-item:hover {
+            background: var(--surface-hover);
+        }
+
+        .checklist-item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .checklist-item label {
+            flex: 1;
+            cursor: pointer;
+            margin: 0;
+            text-transform: none;
+            color: var(--text);
+            font-weight: 400;
+        }
+
+        .checklist-item input:checked + label {
+            color: var(--success);
+            text-decoration: line-through;
+        }
+
+        /* SUGGESTIONS */
+        .suggestions-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .suggestion-card {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.05) 0%, rgba(74, 222, 128, 0.05) 100%);
+            border: 1px solid var(--accent);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .suggestion-card.warning {
+            border-color: var(--warning);
+            border-left-color: var(--warning);
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.05) 0%, rgba(251, 191, 36, 0.02) 100%);
+        }
+
+        .suggestion-card.danger {
+            border-color: var(--danger);
+            border-left-color: var(--danger);
+            background: linear-gradient(135deg, rgba(248, 113, 113, 0.05) 0%, rgba(248, 113, 113, 0.02) 100%);
+        }
+
+        .suggestion-title {
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 8px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .suggestion-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* TABLE */
+        .table-container {
+            background: var(--surface);
+            border: 1px solid var(--surface-hover);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--primary);
+            padding: 14px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--accent);
+        }
+
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--surface-hover);
+            font-size: 13px;
+        }
+
+        tr:hover {
+            background: var(--surface-hover);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .status-prospect {
+            background: rgba(96, 165, 250, 0.2);
+            color: var(--info);
+            border: 1px solid var(--info);
+        }
+
+        .status-qualified {
+            background: rgba(251, 191, 36, 0.2);
+            color: var(--warning);
+            border: 1px solid var(--warning);
+        }
+
+        .status-visited {
+            background: rgba(74, 222, 128, 0.2);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .status-active {
+            background: rgba(212, 175, 55, 0.2);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border: 1px solid var(--surface-hover);
+            border-radius: 8px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--surface-hover);
+            padding-bottom: 15px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 24px;
+        }
+
+        /* STATISTICS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            background: var(--surface);
+            border: 1px solid var(--surface-hover);
+            padding: 15px;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* VISIBILITY */
+        .hidden {
+            display: none !important;
+        }
+
+        .mt-20 {
+            margin-top: 20px;
+        }
+
+        .mb-20 {
+            margin-bottom: 20px;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .empty-state {
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        /* SCROLL */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--surface);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-light);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <div>
+                <h1>🎯 CRM PROSPECÇÃO HOTÉIS</h1>
+                <div class="subtitle">Sabor de Família - Canal Hoteleiro</div>
+            </div>
+            <div class="header-right">
+                <button class="btn-export" onclick="exportData()">Exportar Dados</button>
+                <button class="btn-reset" onclick="resetData()">Limpar Tudo</button>
+            </div>
+        </div>
+
+        <!-- TABS -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('dashboard')">Dashboard</button>
+            <button class="tab" onclick="switchTab('pipeline')">Pipeline</button>
+            <button class="tab" onclick="switchTab('hoteis')">Meus Hotéis</button>
+            <button class="tab" onclick="switchTab('prospeccao')">Prospecção</button>
+            <button class="tab" onclick="switchTab('followup')">Follow-up</button>
+            <button class="tab" onclick="switchTab('sugestoes')">Sugestões</button>
+        </div>
+
+        <!-- SECTION: DASHBOARD -->
+        <div id="dashboard" class="form-section active">
+            <div class="dashboard-grid">
+                <div class="kpi-card">
+                    <div class="kpi-label">Total de Hotéis</div>
+                    <div class="kpi-value" id="total-hoteis">0</div>
+                    <div class="kpi-subtext">no pipeline</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Hotéis Ativos</div>
+                    <div class="kpi-value" id="total-ativos">0</div>
+                    <div class="kpi-subtext">gerando receita</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Unidades/Semana</div>
+                    <div class="kpi-value" id="units-week">0</div>
+                    <div class="kpi-subtext">estimado</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Receita Mensal</div>
+                    <div class="kpi-value" id="monthly-revenue">R$0</div>
+                    <div class="kpi-subtext">projetada</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Taxa de Conversão</div>
+                    <div class="kpi-value" id="conversion-rate">0%</div>
+                    <div class="kpi-subtext">prospect → ativo</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Meta Semanal</div>
+                    <div class="kpi-value" id="weekly-goal">5</div>
+                    <div class="kpi-subtext">hotéis qualificados</div>
+                </div>
+            </div>
+
+            <div class="pipeline-container" id="pipeline-overview"></div>
+
+            <div class="suggestions-container" id="dashboard-suggestions"></div>
+        </div>
+
+        <!-- SECTION: PIPELINE -->
+        <div id="pipeline" class="form-section">
+            <div class="pipeline-container" id="pipeline-full"></div>
+        </div>
+
+        <!-- SECTION: MEUS HOTÉIS -->
+        <div id="hoteis" class="form-section">
+            <div style="margin-bottom: 20px;">
+                <button class="btn-primary" onclick="openAddHotelModal()">+ ADICIONAR NOVO HOTEL</button>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Hotel</th>
+                            <th>Status</th>
+                            <th>Gerente</th>
+                            <th>Contato</th>
+                            <th>Próx. Ação</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="hotels-table">
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Hotel</th>
+                            <th>Status</th>
+                            <th>Un/Semana</th>
+                            <th>Ticket</th>
+                            <th>Receita Mensal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="active-hotels-table">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECTION: PROSPECÇÃO -->
+        <div id="prospeccao" class="form-section">
+            <div class="form-grid mb-20">
+                <div style="grid-column: 1/-1;">
+                    <button class="btn-primary" onclick="openQualificationModal()">+ INICIAR PROSPECÇÃO</button>
+                </div>
+            </div>
+
+            <div class="checklist">
+                <h3>📋 Guia de Pesquisa Prévia</h3>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check1">
+                    <label for="check1">Pesquisar avaliações no Booking/Google por 'jantar', 'comida', 'fome'</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check2">
+                    <label for="check2">Verificar site do hotel - horário do restaurante</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check3">
+                    <label for="check3">Ligar como cliente e validar falta de jantar após 22h</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check4">
+                    <label for="check4">Pesquisar LinkedIn do gerente/F&B</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check5">
+                    <label for="check5">Verificar Instagram/fotos do restaurante</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check6">
+                    <label for="check6">Confirmar: hotel executivo/flat e acima de 20 quartos</label>
+                </div>
+            </div>
+
+            <div class="checklist">
+                <h3>🎯 Perguntas Estratégicas - Durante Visita</h3>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check7">
+                    <label for="check7">Qual é o horário de funcionamento do restaurante/room service?</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check8">
+                    <label for="check8">Com que frequência hóspedes pedem algo para comer fora desse horário?</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check9">
+                    <label for="check9">Você já pensou em ter refeição pronta no frigobar/balcão?</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check10">
+                    <label for="check10">Deixar amostra para provar + cardápio + calculadora</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="check11">
+                    <label for="check11">Propor consignação nas primeiras 2 semanas</label>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Hotel</th>
+                            <th>Qualificação</th>
+                            <th>Data Pesquisa</th>
+                            <th>Próximo Passo</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="qualification-table">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECTION: FOLLOW-UP -->
+        <div id="followup" class="form-section">
+            <div class="checklist mb-20">
+                <h3>📞 Régua de Follow-up Automática</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 15px; font-size: 12px;">
+                    Todas as ações sugeridas aparecem aqui automaticamente. Marque como realizado para acompanhar seu progresso.
+                </p>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Hotel</th>
+                            <th>Ação</th>
+                            <th>Data Prevista</th>
+                            <th>Dias p/ Vencer</th>
+                            <th>Status</th>
+                            <th>Marcar como Feito</th>
+                        </tr>
+                    </thead>
+                    <tbody id="followup-table">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SECTION: SUGESTÕES -->
+        <div id="sugestoes" class="form-section">
+            <div class="suggestions-container" id="suggestions-list"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: Adicionar Hotel -->
+    <div id="hotelModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('hotelModal')">&times;</button>
+            <div class="modal-header">Adicionar Novo Hotel</div>
+            <form onsubmit="saveHotel(event)">
+                <div class="form-group">
+                    <label>Nome do Hotel *</label>
+                    <input type="text" id="hotel-name" required>
+                </div>
+                <div class="form-group mt-20">
+                    <label>Endereço</label>
+                    <input type="text" id="hotel-address">
+                </div>
+                <div class="form-group mt-20">
+                    <label>Gerente Geral / F&B</label>
+                    <input type="text" id="hotel-manager">
+                </div>
+                <div class="form-group mt-20">
+                    <label>Contato (Telefone/WhatsApp)</label>
+                    <input type="text" id="hotel-phone">
+                </div>
+                <div class="form-group mt-20">
+                    <label>Email</label>
+                    <input type="email" id="hotel-email">
+                </div>
+                <div class="form-group mt-20">
+                    <label>Quantidade de Quartos</label>
+                    <input type="number" id="hotel-rooms">
+                </div>
+                <div class="form-group mt-20">
+                    <label>Horário do Restaurante</label>
+                    <input type="text" id="hotel-hours">
+                </div>
+                <div class="form-group mt-20">
+                    <label>Observações</label>
+                    <textarea id="hotel-notes" rows="3"></textarea>
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn-primary">Salvar Hotel</button>
+                    <button type="button" class="btn-secondary" onclick="closeModal('hotelModal')">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Qualificação -->
+    <div id="qualificationModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('qualificationModal')">&times;</button>
+            <div class="modal-header">Qualificação de Prospect</div>
+            <form onsubmit="saveQualification(event)">
+                <div class="form-group">
+                    <label>Hotel *</label>
+                    <input type="text" id="qual-hotel-name" placeholder="Nome do hotel a prospectar" required>
+                </div>
+                <div style="background: var(--surface-hover); padding: 12px; border-radius: 4px; margin-top: 20px; margin-bottom: 20px;">
+                    <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px;">Critérios de Qualificação</p>
+                </div>
+                <div class="form-group mt-20">
+                    <label>Hotel tem restaurante próprio? *</label>
+                    <select id="qual-restaurant" required>
+                        <option value="">Selecionar...</option>
+                        <option value="sim">Sim</option>
+                        <option value="nao">Não</option>
+                    </select>
+                </div>
+                <div class="form-group mt-20">
+                    <label>Funciona até depois de 22h? *</label>
+                    <select id="qual-hours" required>
+                        <option value="">Selecionar...</option>
+                        <option value="sim">Sim</option>
+                        <option value="nao">Não</option>
+                    </select>
+                </div>
+                <div class="form-group mt-20">
+                    <label>Encontrou reclamação de falta de comida em reviews? *</label>
+                    <select id="qual-reviews" required>
+                        <option value="">Selecionar...</option>
+                        <option value="sim">Sim</option>
+                        <option value="nao">Não</option>
+                    </select>
+                </div>
+                <div class="form-group mt-20">
+                    <label>Frigobar é só bebida/snack? *</label>
+                    <select id="qual-minibar" required>
+                        <option value="">Selecionar...</option>
+                        <option value="sim">Sim</option>
+                        <option value="nao">Não</option>
+                    </select>
+                </div>
+                <div class="form-group mt-20">
+                    <label>Confirmou a dor ligando como cliente? *</label>
+                    <select id="qual-call" required>
+                        <option value="">Selecionar...</option>
+                        <option value="sim">Sim</option>
+                        <option value="nao">Não</option>
+                    </select>
+                </div>
+                <div class="form-group mt-20">
+                    <label>Identificou nome do decisor? *</label>
+                    <select id="qual-decision" required>
+                        <option value="">Selecionar...</option>
+                        <option value="sim">Sim</option>
+                        <option value="nao">Não</option>
+                    </select>
+                </div>
+                <div class="form-group mt-20">
+                    <label>É hotel executivo/flat? *</label>
+                    <select id="qual-executive" required>
+                        <option value="">Selecionar...</option>
+                        <option value="sim">Sim</option>
+                        <option value="nao">Não</option>
+                    </select>
+                </div>
+                <div class="form-group mt-20">
+                    <label>Acima de 20 quartos? *</label>
+                    <select id="qual-rooms" required>
+                        <option value="">Selecionar...</option>
+                        <option value="sim">Sim</option>
+                        <option value="nao">Não</option>
+                    </select>
+                </div>
+                <div class="form-group mt-20">
+                    <label>Observações</label>
+                    <textarea id="qual-notes" rows="3"></textarea>
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn-primary">Salvar Qualificação</button>
+                    <button type="button" class="btn-secondary" onclick="closeModal('qualificationModal')">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Detalhes do Hotel -->
+    <div id="hotelDetailsModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('hotelDetailsModal')">&times;</button>
+            <div class="modal-header" id="detail-hotel-name"></div>
+            <div id="hotel-details-content"></div>
+        </div>
+    </div>
+
+    <script>
+        // ESTRUTURA DE DADOS
+        const statusOptions = ['prospect', 'qualified', 'scheduled', 'visited', 'proposal', 'closed', 'active'];
+        const statusLabels = {
+            prospect: 'Prospect',
+            qualified: 'Qualificado',
+            scheduled: 'Agendado',
+            visited: 'Visitado',
+            proposal: 'Proposta',
+            closed: 'Fechado',
+            active: 'Ativo'
+        };
+
+        let hotels = JSON.parse(localStorage.getItem('hotels')) || [];
+        let qualifications = JSON.parse(localStorage.getItem('qualifications')) || [];
+
+        // SAVE DATA
+        function saveData() {
+            localStorage.setItem('hotels', JSON.stringify(hotels));
+            localStorage.setItem('qualifications', JSON.stringify(qualifications));
+            updateDashboard();
+        }
+
+        // SWITCH TABS
+        function switchTab(tabName) {
+            document.querySelectorAll('.form-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tabName === 'hoteis') renderHotelsTable();
+            if (tabName === 'prospeccao') renderQualificationTable();
+            if (tabName === 'followup') renderFollowupTable();
+            if (tabName === 'sugestoes') renderSuggestions();
+        }
+
+        // MODALS
+        function openAddHotelModal() {
+            document.getElementById('hotelModal').classList.add('active');
+        }
+
+        function openQualificationModal() {
+            document.getElementById('qualificationModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function saveHotel(event) {
+            event.preventDefault();
+            const hotel = {
+                id: Date.now(),
+                name: document.getElementById('hotel-name').value,
+                address: document.getElementById('hotel-address').value,
+                manager: document.getElementById('hotel-manager').value,
+                phone: document.getElementById('hotel-phone').value,
+                email: document.getElementById('hotel-email').value,
+                rooms: document.getElementById('hotel-rooms').value,
+                hours: document.getElementById('hotel-hours').value,
+                notes: document.getElementById('hotel-notes').value,
+                status: 'prospect',
+                createdAt: new Date().toLocaleDateString('pt-BR'),
+                unitsPerWeek: 0,
+                monthlyRevenue: 0,
+                followups: []
+            };
+
+            hotels.push(hotel);
+            saveData();
+            closeModal('hotelModal');
+            document.getElementById('hotelModal').querySelector('form').reset();
+        }
+
+        function saveQualification(event) {
+            event.preventDefault();
+            const score = [
+                document.getElementById('qual-restaurant').value,
+                document.getElementById('qual-hours').value,
+                document.getElementById('qual-reviews').value,
+                document.getElementById('qual-minibar').value,
+                document.getElementById('qual-call').value,
+                document.getElementById('qual-decision').value,
+                document.getElementById('qual-executive').value,
+                document.getElementById('qual-rooms').value
+            ].filter(v => v === 'sim').length;
+
+            const qualification = {
+                id: Date.now(),
+                hotelName: document.getElementById('qual-hotel-name').value,
+                score: score,
+                answers: {
+                    restaurant: document.getElementById('qual-restaurant').value,
+                    hours: document.getElementById('qual-hours').value,
+                    reviews: document.getElementById('qual-reviews').value,
+                    minibar: document.getElementById('qual-minibar').value,
+                    call: document.getElementById('qual-call').value,
+                    decision: document.getElementById('qual-decision').value,
+                    executive: document.getElementById('qual-executive').value,
+                    rooms: document.getElementById('qual-rooms').value
+                },
+                notes: document.getElementById('qual-notes').value,
+                createdAt: new Date().toLocaleDateString('pt-BR'),
+                qualified: score >= 5
+            };
+
+            qualifications.push(qualification);
+            saveData();
+            closeModal('qualificationModal');
+            document.getElementById('qualificationModal').querySelector('form').reset();
+        }
+
+        // UPDATE DASHBOARD
+        function updateDashboard() {
+            const activeHotels = hotels.filter(h => h.status === 'active');
+            const totalUnits = activeHotels.reduce((sum, h) => sum + (parseInt(h.unitsPerWeek) || 0), 0);
+            const monthlyRev = activeHotels.reduce((sum, h) => sum + (parseInt(h.monthlyRevenue) || 0), 0);
+            const conversionRate = hotels.length > 0 ? Math.round((activeHotels.length / hotels.length) * 100) : 0;
+
+            document.getElementById('total-hoteis').textContent = hotels.length;
+            document.getElementById('total-ativos').textContent = activeHotels.length;
+            document.getElementById('units-week').textContent = totalUnits;
+            document.getElementById('monthly-revenue').textContent = 'R$' + monthlyRev.toLocaleString('pt-BR');
+            document.getElementById('conversion-rate').textContent = conversionRate + '%';
+            document.getElementById('weekly-goal').textContent = '5';
+
+            renderPipelineOverview();
+            renderDashboardSuggestions();
+        }
+
+        // RENDER PIPELINE OVERVIEW
+        function renderPipelineOverview() {
+            const container = document.getElementById('pipeline-overview');
+            container.innerHTML = '';
+
+            const stages = [
+                { key: 'prospect', label: 'Prospects', color: '#60a5fa' },
+                { key: 'qualified', label: 'Qualificados', color: '#fbbf24' },
+                { key: 'scheduled', label: 'Agendados', color: '#a78bfa' },
+                { key: 'visited', label: 'Visitados', color: '#34d399' },
+                { key: 'proposal', label: 'Propostas', color: '#fb923c' },
+                { key: 'active', label: 'Ativos', color: '#d4af37' }
+            ];
+
+            stages.forEach(stage => {
+                const count = hotels.filter(h => h.status === stage.key).length;
+                const stageHotels = hotels.filter(h => h.status === stage.key).slice(0, 3);
+
+                const html = `
+                    <div class="pipeline-stage">
+                        <div class="pipeline-header">
+                            <h3>${stage.label}</h3>
+                            <div class="count">${count} hotel${count !== 1 ? 's' : ''}</div>
+                        </div>
+                        <div class="pipeline-cards">
+                            ${stageHotels.map(h => `
+                                <div class="hotel-card" onclick="showHotelDetails(${h.id})">
+                                    <div class="hotel-name">${h.name}</div>
+                                    <div class="hotel-meta">${h.manager || 'Sem gerente'}</div>
+                                </div>
+                            `).join('')}
+                            ${count === 0 ? '<div class="empty-state"><div style="font-size: 20px; margin-bottom: 5px;">·</div><p>Sem hotéis</p></div>' : ''}
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += html;
+            });
+        }
+
+        // RENDER HOTELS TABLE
+        function renderHotelsTable() {
+            const tbody = document.getElementById('hotels-table');
+            tbody.innerHTML = hotels.map(h => `
+                <tr>
+                    <td><strong>${h.name}</strong></td>
+                    <td><span class="status-badge status-${h.status}">${statusLabels[h.status]}</span></td>
+                    <td>${h.manager || '-'}</td>
+                    <td>${h.phone || '-'}</td>
+                    <td>${h.nextAction || '-'}</td>
+                    <td>
+                        <button class="btn-secondary" style="padding: 6px 10px; font-size: 11px;" onclick="showHotelDetails(${h.id})">Editar</button>
+                        <button class="btn-danger" style="padding: 6px 10px; font-size: 11px;" onclick="deleteHotel(${h.id})">Remover</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            const activeHotels = hotels.filter(h => h.status === 'active');
+            const activeTable = document.getElementById('active-hotels-table');
+            activeTable.innerHTML = activeHotels.map(h => {
+                const monthlyRev = parseInt(h.monthlyRevenue) || 0;
+                return `
+                    <tr>
+                        <td><strong>${h.name}</strong></td>
+                        <td><span class="status-badge status-active">ATIVO</span></td>
+                        <td>${h.unitsPerWeek || 0} un</td>
+                        <td>R$34</td>
+                        <td><strong>R$${monthlyRev.toLocaleString('pt-BR')}</strong></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // RENDER QUALIFICATION TABLE
+        function renderQualificationTable() {
+            const tbody = document.getElementById('qualification-table');
+            tbody.innerHTML = qualifications.map(q => {
+                const icon = q.qualified ? '✅' : '❌';
+                return `
+                    <tr>
+                        <td><strong>${q.hotelName}</strong></td>
+                        <td>${icon} ${q.score}/8 critérios</td>
+                        <td>${q.createdAt}</td>
+                        <td>${q.qualified ? 'Agendar visita' : 'Pesquisar mais'}</td>
+                        <td>
+                            <button class="btn-secondary" style="padding: 6px 10px; font-size: 11px;" onclick="viewQualification(${q.id})">Ver</button>
+                            <button class="btn-danger" style="padding: 6px 10px; font-size: 11px;" onclick="deleteQualification(${q.id})">Remover</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            if (qualifications.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center">Nenhuma prospecção registrada ainda. Clique no botão acima para começar!</td></tr>';
+            }
+        }
+
+        // RENDER FOLLOWUP TABLE
+        function renderFollowupTable() {
+            const tbody = document.getElementById('followup-table');
+            const today = new Date();
+
+            const followups = [];
+            hotels.forEach(h => {
+                if (h.status === 'qualified') {
+                    followups.push({
+                        hotelId: h.id,
+                        hotelName: h.name,
+                        action: 'Ligar para agendar visita',
+                        dueDate: new Date(new Date(h.createdAt).getTime() + 2 * 24 * 60 * 60 * 1000),
+                        type: 'call'
+                    });
+                }
+                if (h.status === 'scheduled') {
+                    followups.push({
+                        hotelId: h.id,
+                        hotelName: h.name,
+                        action: 'Realizar visita com degustação',
+                        dueDate: h.visitDate ? new Date(h.visitDate) : new Date(),
+                        type: 'visit'
+                    });
+                }
+                if (h.status === 'visited') {
+                    followups.push({
+                        hotelId: h.id,
+                        hotelName: h.name,
+                        action: 'Enviar proposita comercial',
+                        dueDate: new Date(new Date(h.visitedDate).getTime() + 1 * 24 * 60 * 60 * 1000),
+                        type: 'proposal'
+                    });
+                }
+                if (h.status === 'active') {
+                    followups.push({
+                        hotelId: h.id,
+                        hotelName: h.name,
+                        action: 'Contato de acompanhamento (semanal)',
+                        dueDate: today,
+                        type: 'weekly'
+                    });
+                }
+            });
+
+            followups.sort((a, b) => a.dueDate - b.dueDate);
+
+            tbody.innerHTML = followups.map(f => {
+                const daysToVencimento = Math.ceil((f.dueDate - today) / (1000 * 60 * 60 * 24));
+                const statusClass = daysToVencimento < 0 ? 'danger' : daysToVencimento < 2 ? 'warning' : 'success';
+                
+                return `
+                    <tr>
+                        <td><strong>${f.hotelName}</strong></td>
+                        <td>${f.action}</td>
+                        <td>${f.dueDate.toLocaleDateString('pt-BR')}</td>
+                        <td class="text-${statusClass}" style="color: ${statusClass === 'danger' ? 'var(--danger)' : statusClass === 'warning' ? 'var(--warning)' : 'var(--success)'}">${daysToVencimento} dias</td>
+                        <td><span class="status-badge" style="background: rgba(96, 165, 250, 0.2); color: var(--info); border: 1px solid var(--info);">Pendente</span></td>
+                        <td><input type="checkbox" onchange="markFollowupDone(${f.hotelId})"></td>
+                    </tr>
+                `;
+            }).join('');
+
+            if (followups.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center">Nenhum follow-up pendente!</td></tr>';
+            }
+        }
+
+        // RENDER SUGGESTIONS
+        function renderDashboardSuggestions() {
+            const container = document.getElementById('dashboard-suggestions');
+            container.innerHTML = '';
+
+            const suggestions = generateSuggestions();
+            suggestions.slice(0, 3).forEach(s => {
+                const html = `
+                    <div class="suggestion-card ${s.type}">
+                        <div class="suggestion-title">${s.icon} ${s.title}</div>
+                        <div class="suggestion-text">${s.text}</div>
+                    </div>
+                `;
+                container.innerHTML += html;
+            });
+        }
+
+        function renderSuggestions() {
+            const container = document.getElementById('suggestions-list');
+            const suggestions = generateSuggestions();
+            
+            container.innerHTML = suggestions.map(s => `
+                <div class="suggestion-card ${s.type}">
+                    <div class="suggestion-title">${s.icon} ${s.title}</div>
+                    <div class="suggestion-text">${s.text}</div>
+                </div>
+            `).join('');
+        }
+
+        // GENERATE SUGGESTIONS
+        function generateSuggestions() {
+            const suggestions = [];
+            const totalHotels = hotels.length;
+            const activeHotels = hotels.filter(h => h.status === 'active').length;
+            const qualifiedHotels = hotels.filter(h => h.status === 'qualified').length;
+            const prospectHotels = hotels.filter(h => h.status === 'prospect').length;
+
+            if (totalHotels === 0) {
+                suggestions.push({
+                    icon: '🎯',
+                    title: 'Comece a Prospecção',
+                    text: 'Você ainda não tem nenhum hotel no pipeline. Vá para a aba "Prospecção" e comece a pesquisar e qualificar hotéis em Ribeirão Preto.',
+                    type: 'warning'
+                });
+            }
+
+            if (prospectHotels > 5) {
+                suggestions.push({
+                    icon: '📞',
+                    title: 'Muitos Prospects Aguardando',
+                    text: `Você tem ${prospectHotels} hotéis em status "Prospect". Hora de converter! Passe para qualificação e agende visitas.`,
+                    type: 'warning'
+                });
+            }
+
+            if (qualifiedHotels > 0 && qualifiedHotels < 5) {
+                suggestions.push({
+                    icon: '✅',
+                    title: 'Qualificados Prontos',
+                    text: `Você tem ${qualifiedHotels} hotel(s) qualificado(s). Agende as visitas com degustação para esta semana.`,
+                    type: ''
+                });
+            }
+
+            if (activeHotels < 5) {
+                const needed = 5 - activeHotels;
+                suggestions.push({
+                    icon: '🚀',
+                    title: `Faltam ${needed} Hotéis para a Meta`,
+                    text: `Meta de 5 hotéis ativos: você tem ${activeHotels}. Foco em converter os qualificados e visitados.`,
+                    type: 'warning'
+                });
+            }
+
+            if (activeHotels >= 5) {
+                suggestions.push({
+                    icon: '🏆',
+                    title: 'Meta Alcançada!',
+                    text: `Você atingiu ou superou a meta de 5 hotéis ativos! Próximo passo: aumentar volume por hotel.`,
+                    type: ''
+                });
+            }
+
+            const pastFollowups = getPastFollowups();
+            if (pastFollowups.length > 0) {
+                suggestions.push({
+                    icon: '⚠️',
+                    title: 'Ações Vencidas',
+                    text: `${pastFollowups.length} follow-up(s) vencido(s). Vá para a aba "Follow-up" e execute as ações pendentes.`,
+                    type: 'danger'
+                });
+            }
+
+            return suggestions;
+        }
+
+        // HELPER FUNCTIONS
+        function getPastFollowups() {
+            const today = new Date();
+            const pastFollowups = [];
+            
+            hotels.forEach(h => {
+                if (h.status === 'qualified' || h.status === 'visited') {
+                    const dueDate = new Date(h.createdAt || today);
+                    if (dueDate < today) pastFollowups.push(h);
+                }
+            });
+
+            return pastFollowups;
+        }
+
+        function markFollowupDone(hotelId) {
+            const hotel = hotels.find(h => h.id === hotelId);
+            if (hotel) {
+                hotel.lastFollowup = new Date().toLocaleDateString('pt-BR');
+                saveData();
+                renderFollowupTable();
+            }
+        }
+
+        function showHotelDetails(hotelId) {
+            const hotel = hotels.find(h => h.id === hotelId);
+            if (hotel) {
+                document.getElementById('detail-hotel-name').textContent = hotel.name;
+                document.getElementById('hotel-details-content').innerHTML = `
+                    <div class="form-group mt-20">
+                        <label>Status</label>
+                        <select id="detail-status" onchange="updateHotelField(${hotelId}, 'status', this.value)">
+                            ${statusOptions.map(s => `<option value="${s}" ${s === hotel.status ? 'selected' : ''}>${statusLabels[s]}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="form-group mt-20">
+                        <label>Nome do Hotel</label>
+                        <input type="text" value="${hotel.name}" onchange="updateHotelField(${hotelId}, 'name', this.value)">
+                    </div>
+                    <div class="form-group mt-20">
+                        <label>Gerente</label>
+                        <input type="text" value="${hotel.manager || ''}" onchange="updateHotelField(${hotelId}, 'manager', this.value)">
+                    </div>
+                    <div class="form-group mt-20">
+                        <label>Telefone</label>
+                        <input type="text" value="${hotel.phone || ''}" onchange="updateHotelField(${hotelId}, 'phone', this.value)">
+                    </div>
+                    <div class="form-group mt-20">
+                        <label>Unidades por Semana</label>
+                        <input type="number" value="${hotel.unitsPerWeek || 0}" onchange="updateHotelField(${hotelId}, 'unitsPerWeek', this.value)">
+                    </div>
+                    <div class="form-group mt-20">
+                        <label>Receita Mensal (R$)</label>
+                        <input type="number" value="${hotel.monthlyRevenue || 0}" onchange="updateHotelField(${hotelId}, 'monthlyRevenue', this.value)">
+                    </div>
+                    <div class="form-group mt-20">
+                        <label>Próxima Ação</label>
+                        <input type="text" value="${hotel.nextAction || ''}" onchange="updateHotelField(${hotelId}, 'nextAction', this.value)">
+                    </div>
+                    <div class="form-group mt-20">
+                        <label>Observações</label>
+                        <textarea onchange="updateHotelField(${hotelId}, 'notes', this.value)">${hotel.notes || ''}</textarea>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn-primary" onclick="closeModal('hotelDetailsModal')">Fechar</button>
+                    </div>
+                `;
+                document.getElementById('hotelDetailsModal').classList.add('active');
+            }
+        }
+
+        function updateHotelField(hotelId, field, value) {
+            const hotel = hotels.find(h => h.id === hotelId);
+            if (hotel) {
+                hotel[field] = value;
+                saveData();
+            }
+        }
+
+        function deleteHotel(hotelId) {
+            if (confirm('Tem certeza que deseja remover este hotel?')) {
+                hotels = hotels.filter(h => h.id !== hotelId);
+                saveData();
+                renderHotelsTable();
+            }
+        }
+
+        function deleteQualification(qualId) {
+            if (confirm('Tem certeza que deseja remover esta qualificação?')) {
+                qualifications = qualifications.filter(q => q.id !== qualId);
+                saveData();
+                renderQualificationTable();
+            }
+        }
+
+        function viewQualification(qualId) {
+            const qual = qualifications.find(q => q.id === qualId);
+            if (qual) {
+                alert(`Hotel: ${qual.hotelName}\n\nQualificação: ${qual.score}/8\n\nObservações: ${qual.notes}`);
+            }
+        }
+
+        // EXPORT DATA
+        function exportData() {
+            const data = {
+                hotels,
+                qualifications,
+                exportedAt: new Date().toLocaleString('pt-BR')
+            };
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `crm-prospeccao-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+        }
+
+        // RESET DATA
+        function resetData() {
+            if (confirm('⚠️ ATENÇÃO: Isso vai limpar TODOS os dados. Tem certeza?')) {
+                if (confirm('Confirme novamente para limpar tudo...')) {
+                    hotels = [];
+                    qualifications = [];
+                    saveData();
+                    location.reload();
+                }
+            }
+        }
+
+        // INIT
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDashboard();
+        });
+
+        // CLOSE MODALS ON BACKGROUND CLICK
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
